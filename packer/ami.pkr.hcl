@@ -11,6 +11,10 @@ variable "region" {
   default = "us-east-1"
 }
 
+variable "ssh_public_key" {
+  description = "Your SSH public key to bake into the AMI"
+}
+
 source "amazon-ebs" "amazon-linux" {
   ami_name      = "custom-docker-ami-{{timestamp}}"
   instance_type = "t2.micro"
@@ -39,7 +43,7 @@ build {
       "sudo systemctl enable docker",
       "sudo systemctl start docker",
       "sudo usermod -aG docker ec2-user",
-      "mkdir -p ~/.ssh && echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPHhArK+4DRAcHMZ/kEE83D0yFqqhYcEBImDrilqHYAW assignment8' >> ~/.ssh/authorized_keys"
+      "mkdir -p ~/.ssh && echo '${var.ssh_public_key}' >> ~/.ssh/authorized_keys"
     ]
   }
 }
