@@ -56,8 +56,6 @@ Outputs will show the bastion public IP and all private instance IPs.
 
 ## 3. Connect to Private Instances via Bastion
 
-**Option A — SSH Agent Forwarding:**
-
 ```bash
 ssh-add ~/.ssh/your_private_key
 ssh -A ec2-user@<bastion-public-ip>
@@ -66,3 +64,20 @@ ssh ec2-user@<private-instance-ip>
 ```
 
 ## Screenshots
+
+Building the AMI with Packer
+
+<img width="710" height="735" alt="Screenshot 2026-03-30 at 3 29 23 PM" src="https://github.com/user-attachments/assets/3af8a2d9-8e2a-420c-82a0-7b801e24977d" />
+
+Building the 7 EC2 instances with Terraform
+
+<img width="674" height="586" alt="Screenshot 2026-03-30 at 3 47 24 PM" src="https://github.com/user-attachments/assets/07e599cc-7879-4685-9260-bc1824f25b07" />
+
+SSH into the Bastion EC2
+
+<img width="576" height="269" alt="Screenshot 2026-03-30 at 3 48 36 PM" src="https://github.com/user-attachments/assets/16ed953b-961b-47e0-9d95-cac99dec1dfb" />
+
+SSH into private EC2 from Bastion 
+
+<img width="553" height="257" alt="Screenshot 2026-03-30 at 3 49 10 PM" src="https://github.com/user-attachments/assets/4a88363b-4368-4da5-b204-e33e3296c250" />
+
