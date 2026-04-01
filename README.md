@@ -1,6 +1,6 @@
-# Assignment 8
+# Assignment 9 — Monitoring with Prometheus & Grafana
 
-Custom AWS AMI built with Packer (Amazon Linux + Docker), deployed via Terraform into a VPC with a bastion host and 6 private EC2 instances.
+Custom AWS AMI built with Packer (Amazon Linux 2023 + Docker + node\_exporter), deployed via Terraform into a VPC with a bastion host, 6 private EC2 instances, and a dedicated monitoring instance running Prometheus and Grafana.
 
 
 ## Prerequisites
@@ -8,20 +8,18 @@ Custom AWS AMI built with Packer (Amazon Linux + Docker), deployed via Terraform
 - AWS CLI configured (`aws configure`)
 - [Packer](https://developer.hashicorp.com/packer/install) installed
 - [Terraform](https://developer.hashicorp.com/terraform/install) installed
-- An AWS key pair created in your region
+- An AWS EC2 key pair created in your region
 - Your SSH public key (e.g. `~/.ssh/id_rsa.pub`)
 
 ## 1. Build the AMI with Packer
 
-First, edit `packer/variables.pkrvars.hcl` and replace the SSH public key with your own:
+Edit `packer/variables.pkrvars.hcl` and set your SSH public key:
 
 ```
 ssh_public_key = "ssh-ed25519 AAAA... your-key-here"
 ```
 
-You can get your public key by running `cat ~/.ssh/id_rsa.pub` (or whichever key you use).
-
-Then build:
+Then build the AMI:
 
 ```bash
 cd packer
@@ -29,8 +27,9 @@ packer init .
 packer build -var-file="variables.pkrvars.hcl" ami.pkr.hcl
 ```
 
-Note the AMI ID from the output.
+Note the AMI ID from the output (e.g. `ami-0abc123...`).
 
+The AMI includes **Docker** and **Prometheus node\_exporter** (enabled as a systemd service so it starts on every boot).
 
 ## 2. Deploy Infrastructure with Terraform
 
@@ -43,25 +42,38 @@ terraform apply \
   -var "key_name=your-key-pair-name"
 ```
 
-### What to Expect
-
-Terraform will create:
-- 1 VPC with public and private subnets
-- 1 Internet Gateway + 1 NAT Gateway
-- 1 Bastion host in the public subnet
-- 6 EC2 instances in the private subnet
-- Security groups restricting SSH access
-
-Outputs will show the bastion public IP and all private instance IPs.
-
 ## 3. Connect to Private Instances via Bastion
 
 ```bash
 ssh-add ~/.ssh/your_private_key
 ssh -A ec2-user@<bastion-public-ip>
-# From bastion:
+
+# From the bastion:
 ssh ec2-user@<private-instance-ip>
 ```
+
+## 4. Access Prometheus
+
+Since Prometheus runs in the private subnet, use an SSH tunnel through the bastion:
+
+```bash
+ssh -L 9090:<monitoring-private-ip>:9090 ec2-user@<bastion-public-ip>
+```
+
+Then open **http://localhost:9090** in your browser.
+
+## 5. Access Grafana
+
+Open a tunnel (can combine with the Prometheus tunnel):
+
+```bash
+ssh -L 3000:<monitoring-private-ip>:3000 -L 9090:<monitoring-private-ip>:9090 ec2-user@<bastion-public-ip>
+```
+
+Then open **http://localhost:3000** in your browser.
+
+- **Username:** `admin`
+- **Password:** `admin`
 
 ## Screenshots
 
@@ -69,15 +81,19 @@ Building the AMI with Packer
 
 <img width="710" height="735" alt="Screenshot 2026-03-30 at 3 29 23 PM" src="https://github.com/user-attachments/assets/3af8a2d9-8e2a-420c-82a0-7b801e24977d" />
 
-Building the 7 EC2 instances with Terraform
+Building the 8 EC2 instances with Terraform
 
-<img width="674" height="586" alt="Screenshot 2026-03-30 at 3 47 24 PM" src="https://github.com/user-attachments/assets/07e599cc-7879-4685-9260-bc1824f25b07" />
+<img width="833" height="678" alt="Screenshot 2026-04-01 at 4 09 03 PM" src="https://github.com/user-attachments/assets/968528fa-b370-4501-b4cf-a7aa63968ae4" />
 
-SSH into the Bastion EC2
+Accessing the dashboard through localhost
 
-<img width="576" height="269" alt="Screenshot 2026-03-30 at 3 48 36 PM" src="https://github.com/user-attachments/assets/16ed953b-961b-47e0-9d95-cac99dec1dfb" />
+Memory: 
 
-SSH into private EC2 from Bastion 
+<img width="861" height="590" alt="Screenshot 2026-04-01 at 4 10 10 PM" src="https://github.com/user-attachments/assets/16812eb3-8f85-4688-8ac4-623fa466b296" />
 
-<img width="553" height="257" alt="Screenshot 2026-03-30 at 3 49 10 PM" src="https://github.com/user-attachments/assets/4a88363b-4368-4da5-b204-e33e3296c250" />
+CPU:
+
+<img width="869" height="556" alt="Screenshot 2026-04-01 at 4 10 04 PM" src="https://github.com/user-attachments/assets/1bba09ee-afd5-4b2d-8230-560467157d36" />
+
+
 
