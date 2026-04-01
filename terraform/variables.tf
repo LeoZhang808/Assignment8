@@ -7,7 +7,7 @@ variable "ami_id" {
 }
 
 variable "my_ip" {
-  description = "Your public IP in CIDR (e.g. 203.0.113.1/32)"
+  description = "Your public IP"
 }
 
 variable "key_name" {
