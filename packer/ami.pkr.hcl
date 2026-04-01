@@ -43,6 +43,16 @@ build {
       "sudo systemctl enable docker",
       "sudo systemctl start docker",
       "sudo usermod -aG docker ec2-user",
+
+      # Install Prometheus node_exporter for system metrics
+      "curl -LO https://github.com/prometheus/node_exporter/releases/download/v1.8.2/node_exporter-1.8.2.linux-amd64.tar.gz",
+      "tar xzf node_exporter-1.8.2.linux-amd64.tar.gz",
+      "sudo cp node_exporter-1.8.2.linux-amd64/node_exporter /usr/local/bin/",
+      "rm -rf node_exporter-1.8.2.linux-amd64*",
+      "printf '[Unit]\\nDescription=Node Exporter\\nAfter=network.target\\n\\n[Service]\\nUser=ec2-user\\nExecStart=/usr/local/bin/node_exporter\\nRestart=always\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/node_exporter.service > /dev/null",
+      "sudo systemctl daemon-reload",
+      "sudo systemctl enable node_exporter",
+
       "mkdir -p ~/.ssh && echo '${var.ssh_public_key}' >> ~/.ssh/authorized_keys"
     ]
   }
