@@ -1,2 +1,1 @@
-ssh_public_key = "your-key-here"
-
+ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC4/WuYBmGH65cawSPZGq8GGb+Tc8EyU7VI8/U80nom/3HfwQaKwej5saT2cmajU6eLxnsnse8n/tT40/HIRXu8culqevK2RD6lSJe16IgMzgF6UMcwBal9dxAxOgWlWsBzSZ2o8Pz6iJ+yZH6lOLE6IRCCcf0T5UMvvTcV0djY5hH/ZxgHNKdxZxkaNUiwe9qj2UzuVLZMRo+/LgbLFfeuXRwwCBNo0+8eJBdyrRB4tlX6VX12kT0kknly7X4pEa/OaVT132KEeb5IHGc53FjFDxcmh2cwSxY/hmXTg+P2If2DF4HcT1Bk7cVhP5LXi7cxGv2AUinzC1aYPzSSRzv3"
